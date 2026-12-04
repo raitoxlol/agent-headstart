@@ -1,0 +1,146 @@
+[
+ {
+  "id": "webhook",
+  "arm": "normal",
+  "rep": 0,
+  "s": 11.2,
+  "tools": 4,
+  "cost": 0.0530238,
+  "ans": "The signature goes in the `X-Firecrawl-Signature` header. It is set in `apps/api/src/services/webhook/delivery.ts:169-171`: an HMAC-SHA256 is computed over the exact JSON request body (`JSON.stringify(payload)`, the same string that gets sent) using the webhook secret (e.g. `SELF_HOSTED_WEBHOOK_HMAC_SECRET`). The header value is `sha256=<hex digest>`, it's only added when a secret is configured, and users can't override it with custom headers (`schema.ts` blocks it)."
+ },
+ {
+  "id": "webhook",
+  "arm": "early",
+  "rep": 0,
+  "s": 4.2,
+  "tools": 0,
+  "cost": 0.058094099999999996,
+  "ans": "The signature goes in the `X-Firecrawl-Signature` header, set in `apps/api/src/services/webhook/delivery.ts:184`. It is computed as an HMAC-SHA256 over the exact `JSON.stringify(payload)` string that is sent as the request body, keyed with the team's signing secret from `service.modules.webhooks.signingSecret`, and the hex digest is sent as `sha256=<hex>`. The header is only added when a secret is configured, and `apps/api/src/services/webhook/schema.ts` stops callers from setting `x-firecrawl-signature` themselves in any letter case."
+ },
+ {
+  "id": "webhook",
+  "arm": "early",
+  "rep": 1,
+  "s": 5.4,
+  "tools": 0,
+  "cost": 0.0094597,
+  "ans": "The signature is sent in the `X-Firecrawl-Signature` header, which is set in `apps/api/src/services/webhook/delivery.ts` inside `WebhookSender.deliver()`. Its value is `sha256=` plus the hex digest of an HMAC-SHA256 computed with the webhook secret as the key over the exact request body, which is `JSON.stringify(payload)`. The header is only added when a secret is configured, and callers can't supply their own `x-firecrawl-signature`, because `apps/api/src/services/webhook/schema.ts` blocks that header name in any letter case."
+ },
+ {
+  "id": "webhook",
+  "arm": "normal",
+  "rep": 1,
+  "s": 9.5,
+  "tools": 3,
+  "cost": 0.024558499999999997,
+  "ans": "The signature goes in the `X-Firecrawl-Signature` header, set in `apps/api/src/services/webhook/delivery.ts:168-171`. It is an HMAC-SHA256 of the exact JSON body (`JSON.stringify(payload)`), keyed with the webhook signing secret, hex-encoded and sent as `sha256=<hexdigest>`. It is only added when a secret is configured (for self-hosted, `SELF_HOSTED_WEBHOOK_HMAC_SECRET`)."
+ },
+ {
+  "id": "robots",
+  "arm": "normal",
+  "rep": 0,
+  "s": 11.4,
+  "tools": 3,
+  "cost": 0.032223400000000006,
+  "ans": "The function `shouldCheckRobots` in `apps/api/src/scraper/scrapeURL/shouldCheckRobots.ts` makes this decision. If lockdown is on, either in the scrape options or in the request context, it returns `false` and robots.txt is never fetched (`shouldCheckRobots.ts:11-13`). Otherwise it checks robots.txt only when `ctx.checkRobotsOnScrape === true` or the team flag `ctx.flags.checkRobotsOnScrape === true`, so a plain scrape skips the check by default (`shouldCheckRobots.ts:14-17`)."
+ },
+ {
+  "id": "robots",
+  "arm": "early",
+  "rep": 0,
+  "s": 9.1,
+  "tools": 0,
+  "cost": 0.036099000000000006,
+  "ans": "The decision is made by `shouldCheckRobots` in `apps/api/src/scraper/scrapeURL/shouldCheckRobots.ts:7`. It always returns `false` when lockdown is on, set either in the scrape options (`options.lockdown`) or in the request context (`ctx.lockdown`), because fetching robots.txt would itself send a request to the target domain. Otherwise it checks robots.txt only if `ctx.checkRobotsOnScrape === true` or the team flag `ctx.flags.checkRobotsOnScrape === true`, so by default it is skipped."
+ },
+ {
+  "id": "robots",
+  "arm": "early",
+  "rep": 1,
+  "s": 6,
+  "tools": 0,
+  "cost": 0.006813,
+  "ans": "The decision lives in `shouldCheckRobots()` in `apps/api/src/scraper/scrapeURL/shouldCheckRobots.ts`. It always returns `false` in lockdown mode (`options.lockdown` or `ctx.lockdown`), because fetching robots.txt is itself a request to the target domain. Otherwise it returns `true` only when `ctx.checkRobotsOnScrape === true` or the team flag `ctx.flags.checkRobotsOnScrape === true`, so scrapes skip robots.txt by default."
+ },
+ {
+  "id": "robots",
+  "arm": "normal",
+  "rep": 1,
+  "s": 8.1,
+  "tools": 2,
+  "cost": 0.020275500000000002,
+  "ans": "The decision is made by `shouldCheckRobots()` in `apps/api/src/scraper/scrapeURL/shouldCheckRobots.ts`. If lockdown is on, either in the scrape options or in the request context, it returns `false` and never fetches robots.txt, because that would mean sending a request to the target domain. Otherwise it checks robots.txt only when `ctx.checkRobotsOnScrape === true` or `ctx.flags.checkRobotsOnScrape === true`, so by default it doesn't check."
+ },
+ {
+  "id": "guard",
+  "arm": "normal",
+  "rep": 0,
+  "s": 8.5,
+  "tools": 3,
+  "cost": 0.0434326,
+  "ans": "The scrape is **allowed** because the guard fails open. In `apps/api/src/scraper/scrapeURL/lib/promptInjectionGuard.ts:163-187`, `classifyChunk` catches any error from the guard call (a timeout, provider outage or bad model output), records the verdict as `\"none\"`, logs \"proceeding without a guard verdict (fail-open)\" and returns `false`. Only real detections and cost-limit errors are re-thrown. The caller in `apps/api/src/scraper/scrapeURL/transformers/promptInjectionGuard.ts:31-41` then returns the document with a warning that part of the content wasn't checked, and the guard fee isn't charged."
+ },
+ {
+  "id": "guard",
+  "arm": "early",
+  "rep": 0,
+  "s": 6.3,
+  "tools": 0,
+  "cost": 0.04927139999999999,
+  "ans": "The scrape is **allowed**, because the guard fails open: in `apps/api/src/scraper/scrapeURL/lib/promptInjectionGuard.ts`, the `catch` block in `classifyChunk` logs a warning, records the chunk's verdict as `\"none\"` and returns `false` instead of throwing. Only `PromptInjectionDetectedError` and `CostLimitExceededError` are re-thrown, so any other error, including a timeout, lets the scrape continue. `apps/api/src/scraper/scrapeURL/transformers/promptInjectionGuard.ts` then returns the document with a warning that some content wasn't checked and the guard fee wasn't billed (it does the same for markdown over `MAX_JSON_EXTRACTION_MARKDOWN_CHARS`, which is never scanned)."
+ },
+ {
+  "id": "guard",
+  "arm": "early",
+  "rep": 1,
+  "s": 6,
+  "tools": 0,
+  "cost": 0.009252300000000001,
+  "ans": "**The scrape is allowed, because the guard fails open.** In `apps/api/src/scraper/scrapeURL/lib/promptInjectionGuard.ts`, the `catch` block in `classifyChunk` logs a warning, records the chunk's verdict as `\"none\"` and returns `false` instead of throwing; only `PromptInjectionDetectedError` and `CostLimitExceededError` are re-thrown. `apps/api/src/scraper/scrapeURL/transformers/promptInjectionGuard.ts` then returns the document with a warning that some content went unchecked and the guard fee wasn't billed."
+ },
+ {
+  "id": "guard",
+  "arm": "normal",
+  "rep": 1,
+  "s": 9.4,
+  "tools": 3,
+  "cost": 0.0421145,
+  "ans": "If the guard fails, the scrape is **allowed**. `classifyChunk` in `apps/api/src/scraper/scrapeURL/lib/promptInjectionGuard.ts:163-187` catches errors and deliberately fails open, logging a warning and returning `false`. The only errors it re-throws are `PromptInjectionDetectedError` and `CostLimitExceededError`. The caller then attaches a warning to the document saying the check couldn't scan all of the content and wasn't billed (`apps/api/src/scraper/scrapeURL/transformers/promptInjectionGuard.ts:35-41`); the guard code sets no timeout of its own, so a timeout from the model provider is handled the same way as any other failure."
+ },
+ {
+  "id": "redlock",
+  "arm": "normal",
+  "rep": 0,
+  "s": 7.6,
+  "tools": 3,
+  "cost": 0.0234198,
+  "ans": "It retries up to 200 times (`retryCount: 200`), waiting 100 ms between attempts (`retryDelay: 100`). A random amount of up to 200 ms is added to each wait (`retryJitter: 200`), so each retry comes about 100–300 ms after the last. This is set in `apps/api/src/services/redlock.ts:112-119`, and the only caller (`apps/api/src/scraper/scrapeURL/engines/wikipedia/index.ts:107`) doesn't override it."
+ },
+ {
+  "id": "redlock",
+  "arm": "early",
+  "rep": 0,
+  "s": 4.8,
+  "tools": 0,
+  "cost": 0.0709048,
+  "ans": "In `apps/api/src/services/redlock.ts`, Redlock retries up to **200 times** (`retryCount: 200`). Each retry waits a base **100 ms** (`retryDelay: 100`) plus a random **0–200 ms** of jitter (`retryJitter: 200`), which spreads out retries when many callers want the same lock. That makes the total wait before it gives up roughly 20–60 seconds."
+ },
+ {
+  "id": "redlock",
+  "arm": "early",
+  "rep": 1,
+  "s": 8.7,
+  "tools": 0,
+  "cost": 0.017116100000000002,
+  "ans": "In `apps/api/src/services/redlock.ts:112`, Redlock is set to retry up to **200 times**, waiting **100 ms** between attempts (`retryDelay`). Each wait also gets up to **200 ms** of random jitter added (`retryJitter`, line 119), which spreads retries out when many processes want the same lock. In the worst case that's about 20–60 seconds of retrying before it gives up."
+ },
+ {
+  "id": "redlock",
+  "arm": "normal",
+  "rep": 1,
+  "s": 8.4,
+  "tools": 3,
+  "cost": 0.0199294,
+  "ans": "Redlock retries a lock up to 200 times (`retryCount: 200`), waiting 100 ms between attempts (`retryDelay: 100`) plus up to 200 ms of random jitter (`retryJitter: 200`). All three are set in `apps/api/src/services/redlock.ts:112-119`. Nothing in `apps/api/src` overrides these values."
+ }
+]

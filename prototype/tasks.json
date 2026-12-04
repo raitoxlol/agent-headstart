@@ -1,0 +1,4 @@
+[{"id":"webhook","q":"Which header carries the webhook signature, and exactly how is the signature computed?","need":"services/webhook/delivery.ts"},
+{"id":"robots","q":"How does the API decide whether to check robots.txt for a scrape?","need":"shouldCheckRobots.ts"},
+{"id":"guard","q":"If the prompt injection guard itself fails or times out, is the scrape blocked or allowed?","need":"promptInjectionGuard.ts"},
+{"id":"redlock","q":"How does redlock retry getting a lock: how many retries, what delay and what jitter?","need":"services/redlock.ts"}]
