@@ -1,0 +1,24 @@
+{
+  "name": "agent-headstart",
+  "version": "0.1.0",
+  "description": "Read the files your coding agent will need while you type.",
+  "type": "module",
+  "bin": {
+    "headstart": "bin/headstart.mjs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check bin/headstart.mjs && for file in src/*.mjs test/*.mjs; do node --check \"$file\"; done"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "files": [
+    "bin",
+    "src",
+    "intent1-template.json",
+    "README.md",
+    "LICENSE"
+  ]
+}

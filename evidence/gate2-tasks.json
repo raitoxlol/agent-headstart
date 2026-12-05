@@ -1,0 +1,22 @@
+[
+  {"id":"fc-webhook","repo":"fc","q":"Which header carries the webhook signature, and exactly how is the signature computed?","need":"apps/api/src/services/webhook/delivery.ts","keys":["x-firecrawl-signature","hmac"]},
+  {"id":"fc-robots","repo":"fc","q":"How does the API decide whether to check robots.txt for a scrape?","need":"apps/api/src/scraper/scrapeURL/shouldCheckRobots.ts","keys":["shouldcheckrobots","lockdown"]},
+  {"id":"fc-guard","repo":"fc","q":"If the prompt injection guard itself fails or times out, is the scrape blocked or allowed?","need":"apps/api/src/scraper/scrapeURL/lib/promptInjectionGuard.ts","keys":["fail-open","costlimitexceedederror"]},
+  {"id":"fc-redlock","repo":"fc","q":"How does redlock retry getting a lock: how many retries, what delay and what jitter?","need":"apps/api/src/services/redlock.ts","keys":["retrycount","retrydelay","retryjitter"]},
+  {"id":"fc-webhook-edit","repo":"fc","kind":"edit","q":"Change webhook signing so the timestamp is included in the signature. Which file and method should I edit?","need":"apps/api/src/services/webhook/delivery.ts","keys":["deliver","createhmac"]},
+  {"id":"fc-robots-edit","repo":"fc","kind":"edit","q":"Make lockdown always skip robots.txt and add a focused unit test. Which file and function should I change first?","need":"apps/api/src/scraper/scrapeURL/shouldCheckRobots.ts","keys":["shouldcheckrobots"]},
+  {"id":"fc-guard-edit","repo":"fc","kind":"edit","q":"Increase the prompt-guard chunk overlap from 2000 characters to 4000. Which constant and file should change?","need":"apps/api/src/scraper/scrapeURL/lib/promptInjectionGuard.ts","keys":["guard_chunk_overlap_chars"]},
+  {"id":"fc-wiki-edit","repo":"fc","kind":"edit","q":"Fix the Wikipedia enterprise token race so only one instance authenticates at a time. Which file and function own that lock?","need":"apps/api/src/scraper/scrapeURL/engines/wikipedia/index.ts","keys":["getaccesstoken","redlock"]},
+  {"id":"express-powered","repo":"express","q":"Where does Express set the X-Powered-By header, and how can an app disable it?","need":"lib/application.js","keys":["x-powered-by","defaultconfiguration"]},
+  {"id":"express-query","repo":"express","q":"How does Express choose and compile the query parser used by req.query?","need":"lib/application.js","keys":["query parser","compilequeryparser"]},
+  {"id":"express-json","repo":"express","q":"What does res.json do with the object, content type, and response body?","need":"lib/response.js","keys":["res.json","application/json"]},
+  {"id":"express-request","repo":"express","q":"How is req.query implemented and when is the raw URL parsed?","need":"lib/request.js","keys":["definegetter","queryparse"]},
+  {"id":"express-json-edit","repo":"express","kind":"edit","q":"Add a JSON replacer option to Express responses. Which method and setting should I edit?","need":"lib/response.js","keys":["res.json","json replacer"]},
+  {"id":"express-header-edit","repo":"express","kind":"edit","q":"Stop Express from adding its powered-by header by default. Which initialization method and setting should I change?","need":"lib/application.js","keys":["defaultconfiguration","x-powered-by"]},
+  {"id":"pmap-concurrency","repo":"p-map","q":"What concurrency and error behavior does pMap use by default?","need":"index.js","keys":["mapconcurrently","stoponerror"]},
+  {"id":"pmap-settled","repo":"p-map","q":"How does pMapSettled represent fulfilled and rejected mapper results?","need":"index.js","keys":["pmapsettled","status"]},
+  {"id":"pmap-skip","repo":"p-map","kind":"edit","q":"How does p-map handle pMapSkip and remove skipped values from the result?","need":"index.js","keys":["pmapskip","skippedcount"]},
+  {"id":"pmap-keyed-edit","repo":"p-map","kind":"edit","q":"Add a concurrency limit to keyed mapping without losing each original key. Which function should change?","need":"index.js","keys":["mapkeyed","mapconcurrently"]},
+  {"id":"pmap-map-edit","repo":"p-map","kind":"edit","q":"Make pMap default to concurrency two. Which option destructuring and function should I edit?","need":"index.js","keys":["mapconcurrently","concurrency"]},
+  {"id":"pmap-settle-edit","repo":"p-map","kind":"edit","q":"Change keyed settled mapping so skipped entries never shift the remaining keys. Which implementation owns this behavior?","need":"index.js","keys":["mapkeyed","pmapskip"]}
+]

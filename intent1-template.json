@@ -1,0 +1,9 @@
+{
+  "name": "Headstart intent",
+  "fields": {
+    "action": {"type": "choice", "values": ["fix", "add", "explain", "test", "review"]},
+    "file": {"type": "choice", "values": []},
+    "symbol": {"type": "choice", "values": []},
+    "docs_link": {"type": "string", "values": []}
+  }
+}

@@ -1,0 +1,762 @@
+[
+  {
+    "id": "fc-webhook",
+    "repo": "fc",
+    "kind": "read",
+    "arm": "normal",
+    "contextChars": 0,
+    "jevUsage": [
+      {
+        "input_tokens": 683,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 9.4,
+    "tools": 5,
+    "cost": 0.0017024199999999998,
+    "answer": "The signature is in the `X-Firecrawl-Signature` header. In `apps/api/src/services/webhook/delivery.ts`, inside the `send` closure of `WebhookSender.deliver()` (around lines 161–172), the code serializes the payload with `JSON.stringify(payload)`, computes an HMAC-SHA256 over that exact string using `this.secret` as the key, and sets the header to `sha256=<hex digest>`. The header is added only when a secret is configured, and it is not added otherwise. Verifiers must hash the same raw JSON body bytes that were sent, since re-serializing a parsed payload may produce a different string.",
+    "correct": true
+  },
+  {
+    "id": "fc-webhook",
+    "repo": "fc",
+    "kind": "read",
+    "arm": "early",
+    "contextChars": 3627,
+    "jevUsage": [
+      {
+        "input_tokens": 683,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 9.4,
+    "tools": 4,
+    "cost": 0.00211363,
+    "answer": "The signature is sent in the `X-Firecrawl-Signature` header. In `WebhookSender.deliver` (`apps/api/src/services/webhook/delivery.ts:134`, with the signing code at lines 168–171), when a secret is configured the code takes HMAC-SHA256 of the exact `JSON.stringify(payload)` body string, using the secret as the key, and sets the header to `sha256=<hex digest>`. The header is unset when no secret is configured, and `schema.ts` blocks users from setting `x-firecrawl-signature` themselves (case-insensitive check in `createWebhookSchema`).",
+    "correct": true
+  },
+  {
+    "id": "fc-robots",
+    "repo": "fc",
+    "kind": "read",
+    "arm": "early",
+    "contextChars": 3570,
+    "jevUsage": [
+      {
+        "input_tokens": 522,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 4.6,
+    "tools": 1,
+    "cost": 0.00101213,
+    "answer": "The decision lives in `shouldCheckRobots` in `apps/api/src/scraper/scrapeURL/shouldCheckRobots.ts`. It returns false whenever `lockdown` is set on either the options or the request context, so lockdown scrapes never fetch robots.txt. Otherwise it returns true only when `checkRobotsOnScrape` is true on the context or in `ctx.flags`, so robots.txt is opt-in and skipped by default.",
+    "correct": true
+  },
+  {
+    "id": "fc-robots",
+    "repo": "fc",
+    "kind": "read",
+    "arm": "normal",
+    "contextChars": 0,
+    "jevUsage": [
+      {
+        "input_tokens": 522,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 5.1,
+    "tools": 2,
+    "cost": 0.0011225800000000002,
+    "answer": "The decision lives in `shouldCheckRobots()` in `apps/api/src/scraper/scrapeURL/shouldCheckRobots.ts`. It returns false whenever `lockdown` is set on either the scrape options or the request context, since fetching robots.txt would contact the target domain. Otherwise it returns true only if `checkRobotsOnScrape` is `true` on the request context or in its `flags`, so robots.txt is not checked by default.",
+    "correct": true
+  },
+  {
+    "id": "fc-guard",
+    "repo": "fc",
+    "kind": "read",
+    "arm": "normal",
+    "contextChars": 0,
+    "jevUsage": [
+      {
+        "input_tokens": 922,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 9.7,
+    "tools": 5,
+    "cost": 0.0039027000000000003,
+    "answer": "**Allowed.** The guard fails open: in `classifyChunk` in `apps/api/src/scraper/scrapeURL/lib/promptInjectionGuard.ts`, any error other than a detection or a cost-limit error is caught, logged as a warning, and the chunk returns `false`. `performPromptInjectionGuard` in `apps/api/src/scraper/scrapeURL/transformers/promptInjectionGuard.ts` then returns the document with a warning that part of the page went unscanned, and the guard fee is not billed.",
+    "correct": false
+  },
+  {
+    "id": "fc-guard",
+    "repo": "fc",
+    "kind": "read",
+    "arm": "early",
+    "contextChars": 5411,
+    "jevUsage": [
+      {
+        "input_tokens": 922,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 7.7,
+    "tools": 2,
+    "cost": 0.00202578,
+    "answer": "The scrape is **allowed**, not blocked. In `performPromptInjectionGuard` (`apps/api/src/scraper/scrapeURL/transformers/promptInjectionGuard.ts`), a `false` result from `checkForPromptInjection` (`apps/api/src/scraper/scrapeURL/lib/promptInjectionGuard.ts`) only adds a warning that part of the page went unscanned and that the check was not billed. In `checkForPromptInjection`'s `catch` block, any error other than a real detection or a cost-limit error is logged and returns `false` (the code comments call this \"deliberately fail-open\"). I did not find an explicit timeout in the excerpts I read, so a timeout is covered only if the model call throws and lands in that same catch.",
+    "correct": false
+  },
+  {
+    "id": "fc-redlock",
+    "repo": "fc",
+    "kind": "read",
+    "arm": "early",
+    "contextChars": 5317,
+    "jevUsage": [
+      {
+        "input_tokens": 790,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 6.5,
+    "tools": 2,
+    "cost": 0.0015213000000000002,
+    "answer": "Redlock retries up to **200 times** (`retryCount: 200`), waiting a base **100 ms** (`retryDelay: 100`) between attempts, with up to **200 ms** of random jitter (`retryJitter: 200`) added to spread out contending clients. These values are set in the `new RedlockCtor(...)` options at module level in `apps/api/src/services/redlock.ts:103-125`, not in a named function. The jitter addition is the redlock library's standard behavior, which I did not check against its source in `node_modules`.",
+    "correct": true
+  },
+  {
+    "id": "fc-redlock",
+    "repo": "fc",
+    "kind": "read",
+    "arm": "normal",
+    "contextChars": 0,
+    "jevUsage": [
+      {
+        "input_tokens": 790,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 6.5,
+    "tools": 2,
+    "cost": 0.0017635900000000002,
+    "answer": "Redlock is configured in `apps/api/src/services/redlock.ts`, at the module-level `new RedlockCtor(...)` call (lines 103-125), not in a named function. It allows `retryCount: 200` attempts with `retryDelay: 100` ms between them, plus up to `retryJitter: 200` ms of random extra delay per retry, which the code comments say is meant to reduce contention. The retry loop itself is in the `redlock` npm package, which I did not open, so the exact jitter formula (for example, whether it is `retryDelay + random(0..retryJitter)`) is unverified.",
+    "correct": true
+  },
+  {
+    "id": "fc-webhook-edit",
+    "repo": "fc",
+    "kind": "edit",
+    "arm": "normal",
+    "contextChars": 0,
+    "jevUsage": [
+      {
+        "input_tokens": 685,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 6.8,
+    "tools": 3,
+    "cost": 0.0010940900000000003,
+    "answer": "The signing happens in `apps/api/src/services/webhook/delivery.ts`, inside the `send` closure within the private `deliver` method of the webhook delivery class (around lines 161–172). Currently it computes `createHmac(\"sha256\", this.secret)` over only `payloadString` and sends it as `X-Firecrawl-Signature: sha256=<hex>`, so the timestamp is not covered. To include it, you'd generate a timestamp there, HMAC over `${timestamp}.${payloadString}`, and send the timestamp in a header alongside the signature.",
+    "correct": true
+  },
+  {
+    "id": "fc-webhook-edit",
+    "repo": "fc",
+    "kind": "edit",
+    "arm": "early",
+    "contextChars": 4085,
+    "jevUsage": [
+      {
+        "input_tokens": 685,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 9.4,
+    "tools": 4,
+    "cost": 0.00318887,
+    "answer": "The signing happens in `WebhookSender.send` in `apps/api/src/services/webhook/delivery.ts` (around lines 161-172, inside the inner `send` closure). Right now it computes `HMAC-SHA256(secret, JSON.stringify(payload))` and sets `X-Firecrawl-Signature: sha256=<hex>`, so the timestamp is not covered. The existing tests in `delivery.test.ts` (around lines 175 and 283) compute the expected signature over the body alone, so they will need updating along with any receiver-side verification docs.",
+    "correct": false
+  },
+  {
+    "id": "fc-robots-edit",
+    "repo": "fc",
+    "kind": "edit",
+    "arm": "early",
+    "contextChars": 4278,
+    "jevUsage": [
+      {
+        "input_tokens": 728,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 9,
+    "tools": 2,
+    "cost": 0.00222228,
+    "answer": "The lockdown guard already exists in `apps/api/src/scraper/scrapeURL/shouldCheckRobots.ts`, in `shouldCheckRobots()`, which returns `false` whenever `options.lockdown` or `ctx.lockdown` is set, and `scrapeURL/index.ts:1536` calls it before fetching robots.txt. The crawler path in `apps/api/src/scraper/WebScraper/crawler.ts` (`getRobotsTxt`, around line 496) also returns early under `this.lockdown`, and `shouldCheckRobots.test.ts` already covers the lockdown-wins case. I haven't changed anything yet, so if you want a behavior change, tell me which path you're seeing fetch robots.txt, since the existing guards should already prevent it.",
+    "correct": true
+  },
+  {
+    "id": "fc-robots-edit",
+    "repo": "fc",
+    "kind": "edit",
+    "arm": "normal",
+    "contextChars": 0,
+    "jevUsage": [
+      {
+        "input_tokens": 728,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 16.4,
+    "tools": 7,
+    "cost": 0.00467418,
+    "answer": "Change `isRobotsAllowed` in `apps/api/src/scraper/WebScraper/crawler.ts:857`, which is the enforcement point for robots.txt. It returns true early when `this.ignoreRobotsTxt` is set, so adding `this.lockdown ||` to that check makes lockdown skip robots everywhere the crawler checks it. The `lockdown` flag is already stored on the crawler (line 185) and the lockdown-specific sitemap skip at line 583 shows the pattern. I haven't edited anything or written the test yet.",
+    "correct": false
+  },
+  {
+    "id": "fc-guard-edit",
+    "repo": "fc",
+    "kind": "edit",
+    "arm": "normal",
+    "contextChars": 0,
+    "jevUsage": [
+      {
+        "input_tokens": 605,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 7,
+    "tools": 4,
+    "cost": 0.00156428,
+    "answer": "The constant is `GUARD_CHUNK_OVERLAP_CHARS`, defined at `apps/api/src/scraper/scrapeURL/lib/promptInjectionGuard.ts:16` (change `2000` to `4000`). It is consumed by the guard function around line 223, which calls `chunkByChars(markdown, GUARD_MAX_CHUNK_CHARS, GUARD_CHUNK_OVERLAP_CHARS)`, where the stride is `32_000 - overlap`, so each chunk now starts 28,000 characters after the previous one instead of 30,000. The comment \"2k overlap\" in `promptInjectionGuard.test.ts:127` will also need updating to match.",
+    "correct": true
+  },
+  {
+    "id": "fc-guard-edit",
+    "repo": "fc",
+    "kind": "edit",
+    "arm": "early",
+    "contextChars": 3439,
+    "jevUsage": [
+      {
+        "input_tokens": 605,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 6.7,
+    "tools": 0,
+    "cost": 0.00106392,
+    "answer": "The constant is `GUARD_CHUNK_OVERLAP_CHARS` (currently `2000`, line 16) in `apps/api/src/scraper/scrapeURL/lib/promptInjectionGuard.ts`. In `chunkByChars()`, the stride is `maxCharsPerChunk - overlap`, so each 32,000-character chunk would start 28,000 characters after the previous one instead of 30,000, and adjacent chunks would share 4,000 characters. That means more chunks, and so more guard calls and cost, on long pages. I took this from the excerpt in the hook context and did not open the file to confirm it.",
+    "correct": true
+  },
+  {
+    "id": "fc-wiki-edit",
+    "repo": "fc",
+    "kind": "edit",
+    "arm": "early",
+    "contextChars": 5990,
+    "jevUsage": [
+      {
+        "input_tokens": 770,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 12.1,
+    "tools": 5,
+    "cost": 0.0034425900000000006,
+    "answer": "The lock is in `getAccessToken` in `apps/api/src/scraper/scrapeURL/engines/wikipedia/index.ts:90`. It checks Redis for a cached token, then takes a Redlock on `lock:wikipedia_enterprise:auth` (10s TTL, up to 200 retries of about 100–300ms) and re-checks the cache inside the lock before calling the Wikimedia login endpoint and caching the token. I did not change any code because this already looks like a correct single-flight lock, so I couldn't find the race to fix. If you're still seeing concurrent logins, the next step is to reproduce it with parallel calls and check the Redis logs for the lock key, since the code alone doesn't show the problem.",
+    "correct": true
+  },
+  {
+    "id": "fc-wiki-edit",
+    "repo": "fc",
+    "kind": "edit",
+    "arm": "normal",
+    "contextChars": 0,
+    "jevUsage": [
+      {
+        "input_tokens": 770,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 6.8,
+    "tools": 2,
+    "cost": 0.00153732,
+    "answer": "The lock is `getAccessToken` in `apps/api/src/scraper/scrapeURL/engines/wikipedia/index.ts` (around line 90), which wraps the auth call in `redlock.using([REDIS_AUTH_LOCK_KEY], 10_000, ...)`. It checks the Redis token cache first, then takes the `lock:wikipedia_enterprise:auth` lock, re-checks the cache once inside the lock, and only then POSTs to the Wikimedia auth endpoint and caches the token with a TTL of `expires_in - 300` seconds (minimum 60). I did not change any code, since the lock and double-check already exist; if you're still seeing duplicate auth calls, the likely gap is the 10-second lock TTL or a Redis read failure inside the lock, which I haven't verified.",
+    "correct": true
+  },
+  {
+    "id": "express-powered",
+    "repo": "express",
+    "kind": "read",
+    "arm": "normal",
+    "contextChars": 0,
+    "jevUsage": [
+      {
+        "input_tokens": 431,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 6.3,
+    "tools": 3,
+    "cost": 0.00091445,
+    "answer": "Express sets the header in `app.handle` in `lib/application.js:160-161`, where it calls `res.setHeader('X-Powered-By', 'Express')` if `this.enabled('x-powered-by')` is true. That flag is turned on by default in `app.init` (`lib/application.js:94`), so every request gets the header. To disable it, call `app.disable('x-powered-by')` (or `app.set('x-powered-by', false)`) during app setup.",
+    "correct": false
+  },
+  {
+    "id": "express-powered",
+    "repo": "express",
+    "kind": "read",
+    "arm": "early",
+    "contextChars": 3572,
+    "jevUsage": [
+      {
+        "input_tokens": 431,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 5.7,
+    "tools": 2,
+    "cost": 0.0012952,
+    "answer": "The header is set in `app.handle` in `lib/application.js` (line 160–161), which adds `X-Powered-By: Express` to each response when the `x-powered-by` setting is enabled. That setting defaults to on via `this.enable('x-powered-by')` in `defaultConfiguration()` (line 94). To disable it, call `app.disable('x-powered-by')`, as `test/req.stale.js` does.",
+    "correct": true
+  },
+  {
+    "id": "express-query",
+    "repo": "express",
+    "kind": "read",
+    "arm": "early",
+    "contextChars": 2789,
+    "jevUsage": [
+      {
+        "input_tokens": 419,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 5.6,
+    "tools": 2,
+    "cost": 0.0011681200000000001,
+    "answer": "Express compiles the setting in `compileQueryParser` in `lib/utils.js:162`, which `lib/application.js:367-368` calls whenever `app.set('query parser', …)` runs. The app defaults to `'simple'` (`lib/application.js:97`), which maps to Node's `querystring.parse`. `'extended'` maps to `parseExtendedQueryString`, which uses `qs`, and a custom function is returned as-is. `req.query` then reads the compiled function from the `'query parser fn'` setting (`lib/request.js:231`).",
+    "correct": true
+  },
+  {
+    "id": "express-query",
+    "repo": "express",
+    "kind": "read",
+    "arm": "normal",
+    "contextChars": 0,
+    "jevUsage": [
+      {
+        "input_tokens": 419,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 5.1,
+    "tools": 2,
+    "cost": 0.00061634,
+    "answer": "Express compiles the `query parser` setting in `compileQueryParser` in `lib/utils.js:162`, which `app.set('query parser', …)` calls (`lib/application.js:367-368`). The app defaults to `'simple'` (`lib/application.js:97`), which maps to Node's `querystring.parse`, while `'extended'` maps to `parseExtendedQueryString`, which calls `qs.parse` with `allowPrototypes: true`. A custom function is used as-is, `false` disables parsing, and any other value throws a `TypeError`; the result is stored as the `query parser fn` setting and called by the `req.query` getter in `lib/request.js:231-240`.",
+    "correct": true
+  },
+  {
+    "id": "express-json",
+    "repo": "express",
+    "kind": "read",
+    "arm": "normal",
+    "contextChars": 0,
+    "jevUsage": [
+      {
+        "input_tokens": 424,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 4.9,
+    "tools": 1,
+    "cost": 0.0005189700000000001,
+    "answer": "In `lib/response.js:236`, `res.json(obj)` serializes `obj` with `stringify()` using the app's `json replacer`, `json spaces`, and `json escape` settings. It sets `Content-Type` to `application/json` only if no content type is already set, then passes the string to `this.send(body)`. The response body is therefore the JSON text, and an existing Content-Type header is preserved.",
+    "correct": true
+  },
+  {
+    "id": "express-json",
+    "repo": "express",
+    "kind": "read",
+    "arm": "early",
+    "contextChars": 2304,
+    "jevUsage": [
+      {
+        "input_tokens": 424,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 5.4,
+    "tools": 1,
+    "cost": 0.00099095,
+    "answer": "In `lib/response.js`, `res.json` (line 236) serializes `obj` with the file's `stringify` helper, using the app's `json replacer`, `json spaces`, and `json escape` settings. It sets `Content-Type` to `application/json` only if no content type is already set, then passes the string to `this.send(body)`, which writes the response body. I did not read the `stringify` helper itself, so I can't say how it escapes output beyond the settings it receives.",
+    "correct": true
+  },
+  {
+    "id": "express-request",
+    "repo": "express",
+    "kind": "read",
+    "arm": "early",
+    "contextChars": 3458,
+    "jevUsage": [
+      {
+        "input_tokens": 424,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 6,
+    "tools": 2,
+    "cost": 0.00137812,
+    "answer": "`req.query` is a getter defined in `lib/request.js` in `query()`. It reads the `query parser fn` setting (`simple` by default, set in `lib/application.js`), returns an empty null-prototype object if parsing is disabled, and otherwise passes the query string from `parse(this).query` to that function. The raw `req.url` is parsed with `parseurl` only when the getter runs, so the query string is parsed lazily on access, not per request.",
+    "correct": false
+  },
+  {
+    "id": "express-request",
+    "repo": "express",
+    "kind": "read",
+    "arm": "normal",
+    "contextChars": 0,
+    "jevUsage": [
+      {
+        "input_tokens": 424,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 4.8,
+    "tools": 2,
+    "cost": 0.00072502,
+    "answer": "`req.query` is a getter defined in `lib/request.js` in the `query()` function, which is evaluated lazily on each access: it fetches the app's `query parser fn` setting (returning an empty null-prototype object if parsing is disabled), then calls `parseurl(req).query` to extract the raw query string from the URL and passes it to that parser function. The parser is compiled in `lib/application.js` from the `query parser` setting (default `'simple'`, which uses Node's `querystring`, or `'extended'`, which uses `qs` via `lib/utils.js`), so the raw URL is parsed only when `req.query` is read, not when the request arrives. Note that this getter doesn't cache its result, so each access re-parses the query string.",
+    "correct": false
+  },
+  {
+    "id": "express-json-edit",
+    "repo": "express",
+    "kind": "edit",
+    "arm": "normal",
+    "contextChars": 0,
+    "jevUsage": [
+      {
+        "input_tokens": 425,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 5,
+    "tools": 1,
+    "cost": 0.00068716,
+    "answer": "The method is `res.json` in `lib/response.js` (line 236), which calls the module-level `stringify` helper (line 1026) and reads its replacer from the app setting `'json replacer'` (line 240). Set it with `app.set('json replacer', fn)`, and `res.jsonp` (line 268) reads the same setting. `stringify` passes that function to `JSON.stringify` as the replacer, so every `res.json` and `res.jsonp` response is serialized through it.",
+    "correct": true
+  },
+  {
+    "id": "express-json-edit",
+    "repo": "express",
+    "kind": "edit",
+    "arm": "early",
+    "contextChars": 5690,
+    "jevUsage": [
+      {
+        "input_tokens": 425,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 6.7,
+    "tools": 1,
+    "cost": 0.0014721100000000002,
+    "answer": "Edit `res.json` in `lib/response.js` (line 236). It already reads the replacer from the `json replacer` app setting (line 240) and passes it to `stringify` with the spaces and escape options, so `app.set('json replacer', fn)` works without code changes. `res.jsonp` (line 268) reads the same setting, and `res.send` delegates objects to `res.json`.",
+    "correct": true
+  },
+  {
+    "id": "express-header-edit",
+    "repo": "express",
+    "kind": "edit",
+    "arm": "early",
+    "contextChars": 4799,
+    "jevUsage": [
+      {
+        "input_tokens": 424,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 4.6,
+    "tools": 0,
+    "cost": 0.00092575,
+    "answer": "The header is controlled by the `x-powered-by` setting, which `app.defaultConfiguration()` in `lib/application.js` enables at line 94 with `this.enable('x-powered-by')`. That function runs from `app.init()` when the app is created, so the default is set once at startup. To turn it off, change line 94 to `this.disable('x-powered-by')` in the Express source, or leave the source alone and call `app.disable('x-powered-by')` in your application code after `express()`.",
+    "correct": true
+  },
+  {
+    "id": "express-header-edit",
+    "repo": "express",
+    "kind": "edit",
+    "arm": "normal",
+    "contextChars": 0,
+    "jevUsage": [
+      {
+        "input_tokens": 424,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 7.2,
+    "tools": 2,
+    "cost": 0.00103355,
+    "answer": "Express sets the header through the `x-powered-by` app setting, which `enable()`s it in `defaultConfiguration()` in `lib/application.js:94` (called from `app.init()`). To turn it off, call `app.disable('x-powered-by')` on your app instance right after `express()` in your own app entry file, or change line 94 to `this.disable('x-powered-by')` if you want to change the default in this Express source tree. The header is only added in `app.handle` when `this.enabled('x-powered-by')` is true (`lib/application.js:160`).",
+    "correct": true
+  },
+  {
+    "id": "pmap-concurrency",
+    "repo": "p-map",
+    "kind": "read",
+    "arm": "normal",
+    "contextChars": 0,
+    "jevUsage": [
+      {
+        "input_tokens": 522,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 6.1,
+    "tools": 3,
+    "cost": 0.0008511200000000001,
+    "answer": "In `index.js`, the `mapConcurrently` function (which backs `pMap`) defaults to `concurrency = Number.POSITIVE_INFINITY`, so every mapper runs at once unless you pass a limit. It also defaults to `stopOnError = true`, so the first rejection rejects the returned promise immediately (line 234–235) and no further mappers are started. With `stopOnError: false`, errors are stored by index and, once all earlier items are done, rejected together as an aggregate error (lines 131–138).",
+    "correct": true
+  },
+  {
+    "id": "pmap-concurrency",
+    "repo": "p-map",
+    "kind": "read",
+    "arm": "early",
+    "contextChars": 5268,
+    "jevUsage": [
+      {
+        "input_tokens": 522,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 5.7,
+    "tools": 0,
+    "cost": 0.00063415,
+    "answer": "In `index.d.ts`, the `Options` type for `pMap` defaults to `concurrency: Infinity`, so every mapper starts at once, and `stopOnError: true`, so the first rejection rejects back to the consumer. Already-started async mappers keep running until they settle, and pulling of new items stops. With `stopOnError: false`, `pMap` instead waits for all mappers to settle and rejects with an `AggregateError` whose errors follow input order. I read these defaults from the documentation in the excerpt, not from the implementation in `index.js`, which passes its options through to `mapConcurrently`.",
+    "correct": true
+  },
+  {
+    "id": "pmap-settled",
+    "repo": "p-map",
+    "kind": "read",
+    "arm": "early",
+    "contextChars": 5339,
+    "jevUsage": [
+      {
+        "input_tokens": 521,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 5.6,
+    "tools": 1,
+    "cost": 0.00076172,
+    "answer": "`pMapSettled` (`index.js:5`) calls `mapConcurrently(..., true)`, and the engine in `mapConcurrently` (`index.js:57`) builds the result objects. A fulfilled mapper result becomes `{status: 'fulfilled', value}` (`index.js:226`), and a rejected one becomes `{status: 'rejected', reason: error}` (`index.js:232-233`), so the array matches the shape of `Promise.allSettled`. Values that are the internal `pMapSkip` marker are left out of the output rather than wrapped.",
+    "correct": true
+  },
+  {
+    "id": "pmap-settled",
+    "repo": "p-map",
+    "kind": "read",
+    "arm": "normal",
+    "contextChars": 0,
+    "jevUsage": [
+      {
+        "input_tokens": 521,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 9,
+    "tools": 5,
+    "cost": 0.00314469,
+    "answer": "`pMapSettled` (`index.js:5`) delegates to `mapConcurrently` (`index.js:57`) with `isSettled` set, and that function wraps each result in the same shape as `Promise.allSettled`. A successful mapper result becomes `{status: 'fulfilled', value}` (line 226), and a thrown error or rejected promise becomes `{status: 'rejected', reason}` (line 233), so `stopOnError` does not apply. Results stay in input order, and `pMapSkip` values are left out of the array.",
+    "correct": true
+  },
+  {
+    "id": "pmap-skip",
+    "repo": "p-map",
+    "kind": "edit",
+    "arm": "normal",
+    "contextChars": 0,
+    "jevUsage": [
+      {
+        "input_tokens": 533,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 6.4,
+    "tools": 3,
+    "cost": 0.00103936,
+    "answer": "In `index.js`, the `pMap` function (around line 164) handles `pMapSkip`: the mapper's result is stored in its input slot, and when the run finishes, the result array is filtered with `value !== pMapSkip` to drop skipped entries. A fast path returns the array untouched when there are no skips and no early `pMapStop`. Skipped items are removed from the output but still count toward the `backpressure` limit until the consumer steps over them, as noted in `index.d.ts:76`.",
+    "correct": false
+  },
+  {
+    "id": "pmap-skip",
+    "repo": "p-map",
+    "kind": "edit",
+    "arm": "early",
+    "contextChars": 5339,
+    "jevUsage": [
+      {
+        "input_tokens": 533,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 6.7,
+    "tools": 3,
+    "cost": 0.0032131500000000006,
+    "answer": "`pMapSkip` is a sentinel symbol exported from `index.js`. In `mapConcurrently` (`index.js`), a mapper that returns it leaves that slot empty and increments `skippedCount`, and the final `settleIfFinished` drops it: the result is returned as-is when nothing was skipped or cut off, and otherwise it is `result.slice(0, lastIndex).filter(value => value !== pMapSkip)` (`index.js:164`). `pMapKeyed` and `pMapSettledKeyed` leave out the key instead, via the early return at `index.js:34`. I did not run the test suite.",
+    "correct": true
+  },
+  {
+    "id": "pmap-keyed-edit",
+    "repo": "p-map",
+    "kind": "edit",
+    "arm": "early",
+    "contextChars": 5243,
+    "jevUsage": [
+      {
+        "input_tokens": 544,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 8.3,
+    "tools": 1,
+    "cost": 0.0034661500000000003,
+    "answer": "The function to change is `mapKeyed` in `index.js:18`. It hands its `[key, value]` entries to `mapConcurrently` with the caller's `options`, and `mapConcurrently` already caps in-flight mappers at `concurrency`, so the limit is already forwarded. I haven't edited anything, so if you're seeing unbounded concurrency in keyed mapping, the gap is probably in how `options` reaches that call or in `mapConcurrently`, which I haven't reproduced.",
+    "correct": true
+  },
+  {
+    "id": "pmap-keyed-edit",
+    "repo": "p-map",
+    "kind": "edit",
+    "arm": "normal",
+    "contextChars": 0,
+    "jevUsage": [
+      {
+        "input_tokens": 544,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 10,
+    "tools": 4,
+    "cost": 0.00194648,
+    "answer": "The function to change is `mapKeyed` in `index.js:18`, which both `pMapKeyed` and `pMapSettledKeyed` call. It already forwards `options` to `mapConcurrently` at `index.js:46`, so `concurrency` is passed through, and each entry carries its key as `[key, ...]` so results keep their keys. I did not run the tests or check how `mapConcurrently` enforces the limit, so confirm that before relying on this.",
+    "correct": true
+  },
+  {
+    "id": "pmap-map-edit",
+    "repo": "p-map",
+    "kind": "edit",
+    "arm": "normal",
+    "contextChars": 0,
+    "jevUsage": [
+      {
+        "input_tokens": 529,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 7.4,
+    "tools": 2,
+    "cost": 0.00111317,
+    "answer": "Edit the `concurrency` default in the options destructuring of `mapConcurrently` in `index.js` at line 61, changing `Number.POSITIVE_INFINITY` to `2`. That engine backs `pMap`, and currently an omitted `concurrency` means unlimited parallelism. `pMapIterable` has the same default at `index.js:288`, and its `backpressure` defaults to `concurrency`, so change that line too if you want it consistent.",
+    "correct": true
+  },
+  {
+    "id": "pmap-map-edit",
+    "repo": "p-map",
+    "kind": "edit",
+    "arm": "early",
+    "contextChars": 5238,
+    "jevUsage": [
+      {
+        "input_tokens": 529,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 6.8,
+    "tools": 2,
+    "cost": 0.00136207,
+    "answer": "You should edit the options destructuring in `mapConcurrently` in `index.js` (around line 61), where `concurrency = Number.POSITIVE_INFINITY` becomes `concurrency = 2`. `pMap` passes its options straight through to that function, which is also the engine for `pMapSettled` and the keyed variants, so those defaults change too. `pMapIterable` has its own destructuring at line 288 and is unaffected, and the `@default Infinity` JSDoc in `index.d.ts` should be updated to match.",
+    "correct": true
+  },
+  {
+    "id": "pmap-settle-edit",
+    "repo": "p-map",
+    "kind": "edit",
+    "arm": "early",
+    "contextChars": 5268,
+    "jevUsage": [
+      {
+        "input_tokens": 547,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 6.7,
+    "tools": 1,
+    "cost": 0.00294494,
+    "answer": "`mapKeyed` in `index.js:18` owns this behavior. `pMapSettledKeyed` (`index.js:13`) calls it with `isSettled = true`, and it carries each key with its value as a `[key, result]` pair through `mapConcurrently`. A skipped entry (`pMapSkip`) is returned without a key wrapper, so `mapConcurrently` filters it out, and `mapKeyed` builds the `Map` or null-prototype object from the surviving pairs, so no remaining key moves.\n\nI haven't changed anything, since you asked which implementation owns this.",
+    "correct": true
+  },
+  {
+    "id": "pmap-settle-edit",
+    "repo": "p-map",
+    "kind": "edit",
+    "arm": "normal",
+    "contextChars": 0,
+    "jevUsage": [
+      {
+        "input_tokens": 547,
+        "output_tokens": 106
+      }
+    ],
+    "code": 0,
+    "seconds": 8.4,
+    "tools": 3,
+    "cost": 0.0021327100000000003,
+    "answer": "The behavior is owned by `mapKeyed` in `index.js:18`, which backs `pMapSettledKeyed` and `pMapKeyed`. Each entry is a `[key, value]` tuple, and a mapper that returns `pMapSkip` gives back that sentinel without a key, so the skipped entry is dropped from `mappedEntries` and the surviving keys keep their own values. The result is then built with `new Map(...)` or `Object.fromEntries(...)` (`index.js:48-53`), so a skip cannot shift the keys after it. The slot filtering for skips happens in `mapConcurrently` (`index.js:164`), but the key-to-value pairing in `mapKeyed` is what keeps keys aligned.",
+    "correct": true
+  }
+]
