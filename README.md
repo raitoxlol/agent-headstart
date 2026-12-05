@@ -6,16 +6,22 @@
 
 The terminal still runs the real agent. Headstart adds a temporary `UserPromptSubmit` hook, keeps its context under Claude Code's 10,000-character hand-off behavior, and removes the temporary files when the session ends.
 
+![Headstart running Claude Code on the Express repo](evidence/headstart-run.gif)
+
+A real, uncut run on the Express repo, recorded through a PTY. The grey `headstart ready:` line at the bottom updates while the prompt is being typed, before Enter is pressed. The cast file is [`evidence/headstart-run.cast`](evidence/headstart-run.cast). Claude Code's account usage notice was blanked out; nothing else was edited.
+
 ## Try it
 
 Requires Node.js 20 or newer.
 
 ```bash
-npm install
-npx headstart claude
+git clone https://github.com/raitoxlol/agent-headstart
+cd agent-headstart && npm install && npm link
+cd /path/to/your/repo
+headstart claude
 ```
 
-Type a prompt, pause briefly, and look for the small `headstart ready:` line. Press Enter as usual. Headstart forwards the same keystrokes to Claude Code, including backspace, history keys, and bracketed multiline paste.
+Type a prompt, pause briefly, and look for the grey `headstart ready:` line on the bottom row. Press Enter as usual. Headstart forwards the same keystrokes to Claude Code, including backspace, history keys, and bracketed multiline paste.
 
 If the wrapper cannot start an interactive PTY, it runs `claude` directly. A missing optional integration never blocks the agent.
 
@@ -38,7 +44,7 @@ Gate 2 used 20 public tasks across Firecrawl, Express, and p-map, with 10 edit t
 
 The exact public task data and runner are in [`evidence/`](evidence/). Jev's table includes 40 Jev calls. The Jev key used for that run is not in this repository.
 
-A normalized PTY transcript and cast from the real wrapper run are in [`evidence/terminal-demo.txt`](evidence/terminal-demo.txt) and [`evidence/terminal-demo.cast`](evidence/terminal-demo.cast).
+An earlier hand-normalized transcript and cast of the wrapper are in [`evidence/terminal-demo.txt`](evidence/terminal-demo.txt) and [`evidence/terminal-demo.cast`](evidence/terminal-demo.cast).
 
 The first gate measured Claude Code 2.1.336 with four Firecrawl questions and two runs per arm. Matching excerpts through the real hook were 5.3 s versus 7.6 s median, 30.3% faster, with 9 versus 24 tool calls and all eight answers correct. Claude Code documents that `additionalContext` values over 10,000 characters are written to a session file with a short inline preview. See the [hooks reference](https://code.claude.com/docs/en/hooks#add-context-for-claude).
 

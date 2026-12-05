@@ -16,9 +16,12 @@ function commandLine(command, args) {
   return [command, ...args].map(shellQuote).join(' ');
 }
 
-function childCommand(agent, args, settingsPath) {
+export function childCommand(agent, args, settingsPath, size = {}) {
   const finalArgs = [...args, '--settings', settingsPath];
-  return commandLine(agent, finalArgs);
+  const command = `exec ${commandLine(agent, finalArgs)}`;
+  const {columns, rows} = size;
+  if (!Number.isInteger(columns) || !Number.isInteger(rows) || columns < 1 || rows < 1) return command;
+  return `stty cols ${columns} rows ${rows} 2>/dev/null; ${command}`;
 }
 
 function writeJsonAtomic(path, value) {
@@ -34,7 +37,7 @@ export function createReadAhead(repo, stateFile, {onReady = () => {}} = {}) {
   let running = Promise.resolve();
   async function prepare(prompt) {
     const trimmed = prompt.trim();
-    if (!trimmed || trimmed === lastPrepared) return;
+    if (!trimmed || trimmed.startsWith('/') || trimmed === lastPrepared) return;
     lastPrepared = trimmed;
     const current = ++sequence;
     const initial = rankFiles(index, trimmed, 6);
@@ -59,12 +62,26 @@ export function createReadAhead(repo, stateFile, {onReady = () => {}} = {}) {
   return {schedule, prepare, getIndex: () => index};
 }
 
+export function shortNames(files) {
+  const base = file => file.split('/').at(-1);
+  return files.map(file => {
+    const clash = files.some(other => other !== file && base(other) === base(file));
+    return clash ? file.split('/').slice(-2).join('/') : base(file);
+  });
+}
+
 function renderReady(state) {
-  const names = [...state.files.slice(0, 3).map(file => file.split('/').at(-1)), ...state.documents.map(url => {
+  const names = [...shortNames(state.files.slice(0, 3)), ...state.documents.map(url => {
     try { return new URL(url).hostname; } catch { return url; }
   })];
+  process.stderr.write(statusLine(names, process.stdout.rows, process.stdout.columns));
+}
+
+export function statusLine(names, rows, columns) {
   const label = names.length ? names.join(', ') : 'scanning worktree';
-  process.stderr.write(`\r\x1b[2K\x1b[90mheadstart ready: ${label}\x1b[0m`);
+  const text = `headstart ready: ${label}`.slice(0, Math.max(1, (columns || 80) - 1));
+  if (!Number.isInteger(rows) || rows < 1) return `\x1b]2;${text}\x07`;
+  return `\x1b7\x1b[${rows};1H\x1b[2K\x1b[90m${text}\x1b[0m\x1b8`;
 }
 
 function fallback(agent, args, reason) {
@@ -116,7 +133,7 @@ export async function runAgent(agent, args = []) {
     onSubmit: value => { clearTimeout(debounce); readAhead.schedule(value); },
     onInterrupt: () => {},
   });
-  const child = spawn('script', ['-qefc', childCommand(agent, args, settingsPath), '/dev/null'], {
+  const child = spawn('script', ['-qefc', childCommand(agent, args, settingsPath, {columns: process.stdout.columns, rows: process.stdout.rows}), '/dev/null'], {
     stdio: ['pipe', 'pipe', 'pipe'],
     env: {...process.env, HEADSTART_STATE_FILE: stateFile},
   });

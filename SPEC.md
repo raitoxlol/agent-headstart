@@ -51,7 +51,7 @@ wrong or fails, the agent works as it does today.
 4. **Firecrawl.** Add docs, URLs and PDFs. Mark page text as data, not instructions.
 5. **Codex**, after checking that its prompt hook can add text.
 6. **Intent-1.** Add it as described below. Gate: everything else works with no key set.
-7. **Ship.** Public MIT repo on git.cafe, CI, and a side-by-side race video in the README.
+7. **Ship.** Public MIT repo on GitHub (mirrored on git.cafe), CI, and a side-by-side race video in the README.
 
 ## Intent-1 (optional, the user's own key)
 
