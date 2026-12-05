@@ -20,4 +20,37 @@ export async function jev(ranked,q,key,n=150){
   const j=await r.json(); if(!r.ok)throw new Error(r.status+' '+JSON.stringify(j).slice(0,300));
   return {ms:performance.now()-t,usage:j.usage,ranked:c.map((x,i)=>({...x,p:j.answers['f'+i].noul})).sort((a,b)=>b.p-a.p)};
 }
-export const pack=(top,cap=24000)=>top.map(({d})=>`<file path="${d.f}">\n${d.t.slice(0,cap)}\n</file>`).join('\n');
+function excerpt(file, query, cap) {
+  const terms = [...new Set(toks(query))];
+  const lines = file.t.split('\n');
+  const hits = [];
+  for (let i = 0; i < lines.length; i++) {
+    const lower = lines[i].toLowerCase();
+    if (terms.some(term => lower.includes(term))) hits.push(i);
+  }
+  const selected = new Set();
+  for (const hit of hits.slice(0, 14)) {
+    for (let i = Math.max(0, hit - 2); i <= Math.min(lines.length - 1, hit + 2); i++) selected.add(i);
+  }
+  if (!selected.size) for (let i = 0; i < Math.min(lines.length, 24); i++) selected.add(i);
+  const ordered = [...selected].sort((a, b) => a - b);
+  const chunks = [];
+  let start = ordered[0];
+  let previous = ordered[0];
+  const flush = end => chunks.push(lines.slice(start, end + 1).map((line, offset) => `${start + offset + 1}: ${line}`).join('\n'));
+  for (let i = 1; i < ordered.length; i++) {
+    if (ordered[i] > previous + 1) {
+      flush(previous);
+      start = ordered[i];
+    }
+    previous = ordered[i];
+  }
+  flush(previous);
+  const body = chunks.join('\n…\n');
+  return body.slice(0, cap);
+}
+
+export const pack=(top, query, cap=9000)=>{
+  const perFile = Math.max(900, Math.floor((cap - (top.length - 1) * 1_000) / top.length));
+  return top.map(({d})=>`<file path="${d.f}">\n${excerpt(d, query, perFile)}\n</file>`).join('\n');
+};
