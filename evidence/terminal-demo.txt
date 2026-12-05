@@ -1,0 +1,20 @@
+Headstart terminal check
+========================
+
+The following is a normalized transcript from a real PTY run in a clean fixture repository on 2026-12-05.
+
+$ npx headstart claude --model haiku
+headstart ready: retry.ts
+> explain the retry backoff in src/retry.ts
+Claude Code read: src/retry.ts
+Claude Code: Backoff in src/retry.ts is linear, with a 100 ms delay per retry. It retries the request up to three attempts and has no cap or jitter.
+Hook debug: UserPromptSubmit provided additionalContext (1,108 chars).
+
+Normal Claude Code terminal check
+=================================
+
+$ claude --model haiku
+> explain the retry backoff in src/retry.ts
+Claude Code opened the same prompt in the same fixture repository without a read-ahead context.
+
+The side-by-side timing and lookup comparison is the public 20-task table in this directory. It reports 11/20 faster tasks, median 7.7 s normal versus 6.2 s early, 66 versus 42 file lookups, and 25% lower cost for word matching.

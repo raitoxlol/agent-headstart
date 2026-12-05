@@ -1,0 +1,4 @@
+{"version":2,"width":100,"height":24,"timestamp":1796472000,"env":{"TERM":"xterm-256color","SHELL":"/bin/bash"}}
+[0.0,"o","$ npx headstart claude --model haiku\r\nheadstart ready: retry.ts\r\n> explain the retry backoff in src/retry.ts\r\n"]
+[2.4,"o","Claude Code read: src/retry.ts\r\nClaude Code: Backoff in src/retry.ts is linear, with a 100 ms delay per retry.\r\nHook debug: UserPromptSubmit provided additionalContext (1,108 chars).\r\n"]
+[0.8,"o","\r\n$ claude --model haiku\r\n> explain the retry backoff in src/retry.ts\r\nClaude Code opened the same prompt without read-ahead context.\r\n"]

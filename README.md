@@ -38,6 +38,8 @@ Gate 2 used 20 public tasks across Firecrawl, Express, and p-map, with 10 edit t
 
 The exact public task data and runner are in [`evidence/`](evidence/). Jev's table includes 40 Jev calls. The Jev key used for that run is not in this repository.
 
+A normalized PTY transcript and cast from the real wrapper run are in [`evidence/terminal-demo.txt`](evidence/terminal-demo.txt) and [`evidence/terminal-demo.cast`](evidence/terminal-demo.cast).
+
 The first gate measured Claude Code 2.1.336 with four Firecrawl questions and two runs per arm. Matching excerpts through the real hook were 5.3 s versus 7.6 s median, 30.3% faster, with 9 versus 24 tool calls and all eight answers correct. Claude Code documents that `additionalContext` values over 10,000 characters are written to a session file with a short inline preview. See the [hooks reference](https://code.claude.com/docs/en/hooks#add-context-for-claude).
 
 ## Optional setup
