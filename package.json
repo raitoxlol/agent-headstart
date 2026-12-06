@@ -8,7 +8,7 @@
   },
   "scripts": {
     "test": "node --test",
-    "check": "node --check bin/headstart.mjs && for file in src/*.mjs test/*.mjs; do node --check \"$file\"; done"
+    "check": "node --check bin/headstart.mjs && for file in src/*.mjs test/*.mjs scripts/*.mjs; do node --check \"$file\"; done && node scripts/check-doc-surface.mjs"
   },
   "engines": {
     "node": ">=20"
