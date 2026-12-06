@@ -1,0 +1,92 @@
+{
+  "generatedFrom": "pre-prune working tree",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 4728,
+      "scope": "user-facing documentation",
+      "claims": {
+        "restatesCodeOrTypes": [
+          "optional integrations and their environment variables",
+          "supported commands and package entry points",
+          "test coverage summary"
+        ],
+        "mechanicallyEnforceable": [
+          "Node.js version requirement",
+          "npm test and npm run check commands",
+          "hook context bound",
+          "secret filtering and URL adapter behavior"
+        ],
+        "irreducibleJudgment": [
+          "benchmark interpretation",
+          "privacy and optional-service explanations"
+        ]
+      },
+      "action": "keep as user documentation, derive numeric claims from tests where practical"
+    },
+    {
+      "path": "SPEC.md",
+      "bytes": 5747,
+      "scope": "agent-facing product/spec prose",
+      "claims": {
+        "restatesCodeOrTypes": [
+          "hook delivery shape",
+          "prompt capture behavior",
+          "optional integration behavior",
+          "build order and completed gates"
+        ],
+        "mechanicallyEnforceable": [
+          "hook context size",
+          "typing fidelity",
+          "disabled-without-key behavior",
+          "secret and ignored-file filtering"
+        ],
+        "irreducibleJudgment": [
+          "product positioning",
+          "future roadmap choices"
+        ]
+      },
+      "action": "delete; executable tests are the source of truth"
+    },
+    {
+      "path": ".agents/skills/drive-headstart/SKILL.md",
+      "bytes": 1756,
+      "scope": "agent skill",
+      "claims": {
+        "restatesCodeOrTypes": [
+          "startup command",
+          "hook event and context bound",
+          "cleanup behavior"
+        ],
+        "mechanicallyEnforceable": [
+          "Node.js version",
+          "prompt capture scenarios",
+          "bounded hook output",
+          "temporary-state cleanup"
+        ],
+        "irreducibleJudgment": [
+          "how an operator chooses a representative prompt"
+        ]
+      },
+      "action": "delete; app-driver tests and normal CLI entry point cover the workflow"
+    },
+    {
+      "path": "evidence/README.md",
+      "bytes": 179,
+      "scope": "benchmark evidence metadata",
+      "claims": {
+        "restatesCodeOrTypes": [],
+        "mechanicallyEnforceable": [],
+        "irreducibleJudgment": ["scope statement for public evidence"]
+      },
+      "action": "keep"
+    }
+  ],
+  "ablation": {
+    "preregisteredRule": "Drop the larger text condition unless its median blinded score beats the smaller condition by at least 2 points on the same objective rubric.",
+    "conditions": ["A full current instructions and skills", "B domain-only instructions", "C minimal root instructions"],
+    "replicatesPerCondition": 3,
+    "status": "not runnable in this repository without an agent runner and judge credentials",
+    "reason": "The repo contains benchmark runners for external Claude Code sessions, but no local model runner or judge model. No fabricated scores are recorded."
+  }
+}
